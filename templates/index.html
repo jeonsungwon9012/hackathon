@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>커뮤니티 메인 (베이지/브라운 테마)</title>
+    
+    <!-- Bootstrap CSS CDN 로드 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <!-- 사용자 정의 스타일 -->
+    <style>
+        /* === 베이지/브라운 테마 (4색 팔레트) === */
+        :root {
+            /* 주 색상 */
+            --custom-warm-brown: #735943;
+            --custom-warm-brown-hover: #664f3b;
+            --custom-page-bg: #F7F3E8; 
+            
+            /* 보조 색상 (옵션 3 추가) */
+            --custom-caramel: #9D7B54;
+            --custom-sand: #EAD9C8;
+            --custom-light-brown: #B4936D;
+            --custom-pure-white: #FFFFFF;
+            
+            --custom-text-main: #343a40;
+            --custom-bg-light-frost: rgba(234, 217, 200, 0.85);
+            --custom-bg-frost-hover: rgba(255, 255, 255, 0.95);
+            
+            --bs-primary: var(--custom-warm-brown);
+            --bs-primary-rgb: 115, 89, 67;
+        }
+
+        body {
+            font-family: 'Inter', 'Pretendard', sans-serif;
+            background-color: var(--custom-page-bg); 
+        }
+
+        .text-primary-action {
+            color: var(--bs-primary);
+        }
+
+        .btn-primary {
+            background-color: var(--bs-primary);
+            border-color: var(--bs-primary);
+            font-weight: 600;
+        }
+        .btn-primary:hover {
+            background-color: var(--custom-warm-brown-hover);
+            border-color: var(--custom-warm-brown-hover);
+        }
+        
+        .btn-outline-secondary {
+            border-width: 2px;
+            color: var(--custom-text-main);
+            border-color: var(--custom-caramel);
+            font-weight: 600;
+        }
+         .btn-outline-secondary:hover {
+            background-color: var(--custom-sand);
+            color: var(--custom-text-main);
+            border-color: var(--custom-light-brown);
+         }
+
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 .5rem 1.5rem rgba(0,0,0,.15)!important;
+        }
+        .card-hover {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .bg-frost {
+            background-color: var(--custom-sand);
+            backdrop-filter: blur(5px);
+            transition: background-color 0.3s ease;
+        }
+        .bg-frost:hover {
+            background-color: var(--custom-pure-white);
+        }
+
+        .search-box {
+            background-color: var(--custom-pure-white);
+            border: 1px solid var(--custom-light-brown);
+            backdrop-filter: blur(4px);
+        }
+
+        @media (min-width: 768px) {
+            .header-search-wrapper {
+                flex: 1 1 auto;
+            }
+        }
+
+        .header-auth .btn {
+            min-width: 110px;
+            padding-inline: 1.6rem;
+            white-space: nowrap;
+        }
+
+        .main-content {
+            min-height: 65vh;
+        }
+
+        .card-tall {
+            min-height: 26rem;
+        }
+
+        .realtime-wrapper {
+            border-radius: 1rem;
+        }
+
+        .realtime-title {
+            font-weight: 600;
+            color: var(--bs-primary);
+        }
+
+        .realtime-ticker-wrapper {
+            height: 1.5rem; 
+            line-height: 1.5rem;
+            overflow: hidden;
+        }
+        .realtime-ticker-list {
+            padding: 0;
+            margin: 0;
+            animation: vertical-ticker 18s infinite; 
+        }
+        .realtime-ticker-list li {
+            padding-right: 20px;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        
+        @keyframes vertical-ticker {
+            0%, 3%   { transform: translateY(0); } 
+            16%, 19% { transform: translateY(-1.5rem); } 
+            32%, 35% { transform: translateY(-3rem); } 
+            48%, 51% { transform: translateY(-4.5rem); } 
+            64%, 67% { transform: translateY(-6rem); } 
+            80%, 83% { transform: translateY(-7.5rem); } 
+            100%     { transform: translateY(-7.5rem); }
+        }
+
+        #realtimeList .list-unstyled li a {
+            text-decoration: none;
+            color: var(--custom-text-main) !important; 
+            border-bottom: 2px solid transparent; 
+            padding-bottom: 2px;
+            transition: border-color 0.2s ease, color 0.2s ease;
+            display: inline-block; 
+        }
+        #realtimeList .list-unstyled li a:hover {
+            border-bottom: 2px solid var(--bs-primary); 
+            color: var(--bs-primary) !important; 
+        }
+        
+        /* 카드 내부 리스트 링크 호버 효과 */
+        .card-link {
+            text-decoration: none;
+            color: var(--custom-text-main) !important;
+            transition: color 0.2s ease;
+        }
+        .card-link:hover {
+            color: var(--bs-primary) !important; /* 호버 시 갈색으로 변경 */
+            text-decoration: underline !important;
+        }
+        /* 카드 제목 링크 호버 효과 */
+        .card-title-link {
+            text-decoration: none;
+            color: var(--bs-primary) !important;
+            transition: color 0.2s ease;
+        }
+         .card-title-link:hover {
+            color: var(--custom-warm-brown-hover) !important;
+         }
+
+    </style>
+</head>
+<body>
+
+    <div class="container-xxl p-4 p-md-5">
+        
+        <!-- 1. 헤더 영역 -->
+        <header class="mb-4">
+            <!-- 상단: 로고 / 검색창 / 로그인 / 회원가입 -->
+            <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-3 mb-3">
+                
+                <a href="{{ url_for('home') }}" class="h1 fw-bold text-primary-action mb-0 text-decoration-none text-nowrap">
+                    0zip
+                </a>
+
+                <div class="header-search-wrapper w-100">
+                    <form class="d-flex">
+                        <input class="form-control rounded-pill px-4 py-2 search-box" 
+                               type="search" placeholder="검색어를 입력하세요…" aria-label="Search">
+                    </form>
+                </div>
+
+                <!-- 로그인 상태에 따라 버튼 변경 -->
+                <div class="d-flex align-items-center gap-2 header-auth">
+                    {% if current_user.is_authenticated %}
+                        <!-- 로그인 상태일 때 -->
+                        <a href="{{ url_for('setup_profile') }}" class="btn btn-outline-secondary rounded-pill">
+                            회원정보
+                        </a>
+                        <a href="{{ url_for('logout') }}" class="btn btn-primary rounded-pill">
+                            로그아웃
+                        </a>
+                    {% else %}
+                        <!-- 로그아웃 상태일 때 -->
+                        <a href="{{ url_for('login') }}" class="btn btn-outline-secondary rounded-pill">
+                            로그인
+                        </a>
+                        <a href="{{ url_for('register') }}" class="btn btn-primary rounded-pill">
+                            회원가입
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- 하단: 실시간 검색어 영역 -->
+            <div class="bg-frost border border-light-subtle shadow-sm p-3 realtime-wrapper">
+                <div class="d-flex align-items-center justify-content-between">
+                    
+                    <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-2 overflow-hidden">
+                        <span class="realtime-title me-2">실시간 검색어</span>
+                        
+                        <div class="realtime-ticker-wrapper flex-grow-1">
+                            <ul class="realtime-ticker-list list-unstyled mb-0">
+                                <li>1. [게시판] 2025년 해커톤 팀원 구합니다!</li>
+                                <li>2. [질문] AI 모델 학습 관련 질문</li>
+                                <li>3. [강의] AI 포트폴리오 특강</li>
+                                <li>4. [게시판] 스터디 그룹 모집 (Flask)</li>
+                                <li>5. [질문] C++ 포인터 질문입니다.</li>
+                                <li>1. [게시판] 2025년 해커톤 팀원 구합니다!</li> 
+                            </ul>
+                        </div>
+                    </div>
+
+                    <button id="realtimeToggle" class="btn btn-sm btn-outline-secondary rounded-pill ms-3">
+                        <span id="realtimeToggleIcon" class="me-1"><i class="bi bi-chevron-down"></i></span>
+                        더보기
+                    </button>
+                </div>
+
+                <div id="realtimeList" class="mt-3 d-none">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-1"><a href="#" class="text-secondary">1. [게시판] 2025년 해커톤 팀원 구합니다!</a></li>
+                        <li class="mb-1"><a href="#" class="text-secondary">2. [질문] AI 모델 학습 관련 질문</a></li>
+                        <li class="mb-1"><a href="#" class="text-secondary">3. [강의] AI 포트폴리오 특강</a></li>
+                        <li class="mb-1"><a href="#" class="text-secondary">4. [게시판] 스터디 그룹 모집 (Flask)</a></li>
+                        <li class="mb-0"><a href="#" class="text-secondary">5. [질문] C++ 포인터 질문입니다.</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. 메인 콘텐츠 (카드) -->
+        <main class="row g-4 mb-5 main-content">
+            
+            <!-- (2) 게시판 -->
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="card h-100 shadow-lg border-0 rounded-4 card-hover card-tall" style="background-color: var(--custom-pure-white);">
+                    <div class="card-body p-5">
+                        <a href="{{ url_for('show_board') }}" class="card-title-link">
+                            <h2 class="card-title text-primary mb-4 border-bottom border-primary border-2 pb-3">게시판</h2>
+                        </a>
+                        <ul class="list-unstyled">
+                            <li class="mb-3"><a href="{{ url_for('show_board') }}" class="text-secondary card-link">- 2025년 해커톤 팀원 구합니다!</a></li>
+                            <li class="mb-3"><a href="{{ url_for('show_board') }}" class="text-secondary card-link">- 스터디 그룹 모집 (Flask)</a></li>
+                            <li class="mb-3"><a href="{{ url_for('show_board') }}" class="text-secondary card-link">- 자유 게시판입니다.</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- (3) 전공/질문 -->
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="card h-100 shadow-lg border-0 rounded-4 card-hover card-tall" style="background-color: var(--custom-sand);">
+                    <div class="card-body p-5">
+                        <a href="{{ url_for('questions') }}" class="card-title-link">
+                            <h2 class="card-title text-primary mb-4 border-bottom border-primary border-2 pb-3">전공 / 질문</h2>
+                        </a>
+
+                        <ul class="list-unstyled">
+                            <li class="mb-3"><a href="{{ url_for('questions') }}" class="text-secondary card-link">- AI 모델 학습 관련 질문</a></li>
+                            <li class="mb-3"><a href="{{ url_for('questions') }}" class="text-secondary card-link">- C++ 포인터 질문입니다.</a></li>
+                            <li class="mb-3"><a href="{{ url_for('questions') }}   " class="text-secondary card-link">- (답변 완료) DB 정규화 질문</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- (4) 강의 -->
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="card h-100 shadow-lg border-0 rounded-4 card-hover card-tall" style="background-color: var(--custom-pure-white);">
+                    <div class="card-body p-5">
+                        <h2 class="card-title text-primary mb-4 border-bottom border-primary border-2 pb-3">장터</h2>
+                        <ul class="list-unstyled">
+                            <li class="mb-3"><a href="#" class="text-secondary card-link">- [신규] AI 포트폴리오 특강</a></li>
+                            <li class="mb-3"><a href="#" class="text-secondary card-link">- [인기] 웹 개발 기초 (HTML/CSS)</a></li>
+                            <li class="mb-3"><a href="#" class="text-secondary card-link">- [무료] Python 알고리즘</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- (5) 실습용 AI -->
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="card h-100 shadow-lg border-0 rounded-4 card-hover card-tall" style="background-color: var(--custom-sand);">
+                    <div class="card-body p-5">
+                        <!-- [수정] 1. 제목(h2)에도 ai_helper로 가는 링크 추가 -->
+                        <a href="{{ url_for('ai_chat') }}" class="card-title-link">
+                            <h2 class="card-title text-primary mb-4 border-bottom border-primary border-2 pb-3">학습 도우미 AI</h2>
+                        </a>
+                        <ul class="list-unstyled">
+                            <li class="mb-3"><a href="{{ url_for('ai_chat') }}" class="text-secondary card-link">- AI 포트폴리오 피드백 받기</a></li>
+                            <li class="mb-3"><a href="{{ url_for('ai_chat') }}" class="text-secondary card-link">- 코드 디버깅 요청하기</a></li>
+                            <li class="mb-3"><a href="{{ url_for('ai_chat') }}" class="text-secondary card-link">- AI 튜터와 개념 학습</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+        </main>
+
+        <!-- 3. 푸터 (Footer) -->
+        <footer class="text-center text-secondary p-3 rounded-3 bg-frost shadow-sm mt-4">
+            <div class="d-flex justify-content-center gap-3 fw-semibold">
+                <a href="#" class="text-decoration-none text-dark">문의 내용</a>
+                <span>|</span>
+                <a href="#" class="text-decoration-none text-dark">이용 안내</a>
+                <span>|</span>
+                <a href="#" class="text-decoration-none text-dark">서비스 이용 약관</a>
+                <span>|</span>
+                <a href="#" class="text-decoration-none text-dark">개인정보 처리방침</a>
+            </div>
+            <p class="mt-3 mb-0 opacity-75" style="font-size: 0.8rem;">© 2025 세상에 나쁜 코드는 없다. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <!-- Bootstrap JS Bundle (Popper.js 포함) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- 실시간 검색어 토글 스크립트 (기능 유지) -->
+    <script>
+        const realtimeToggle = document.getElementById('realtimeToggle');
+        const realtimeList = document.getElementById('realtimeList');
+        const realtimeToggleIcon = document.getElementById('realtimeToggleIcon');
+
+        let isRealtimeOpen = false;
+
+        realtimeToggle.addEventListener('click', () => {
+            isRealtimeOpen = !isRealtimeOpen;
+
+            if (isRealtimeOpen) {
+                realtimeList.classList.remove('d-none');
+                realtimeToggle.innerHTML = '<span id="realtimeToggleIcon" class="me-1"><i class="bi bi-chevron-up"></i></span>닫기';
+            } else {
+                realtimeList.classList.add('d-none');
+                realtimeToggle.innerHTML = '<span id="realtimeToggleIcon" class="me-1"><i class="bi bi-chevron-down"></i></span>더보기';
+            }
+        });
+    </script>
+</body>
+</html>

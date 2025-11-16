@@ -1,0 +1,127 @@
+<!-- detail.html -->
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>{{ post.title }} - 학생 커뮤니티 게시판</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        max-width: 800px;
+        margin: 40px auto;
+      }
+      h1, h2 {
+        margin-bottom: 10px;
+      }
+      .post-box {
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 24px;
+      }
+      .meta {
+        color: #666;
+        font-size: 0.9rem;
+        margin-bottom: 8px;
+      }
+      .content {
+        white-space: pre-wrap;
+        margin-top: 12px;
+      }
+      form {
+        margin-top: 16px;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+      }
+      input[type="text"],
+      textarea {
+        width: 100%;
+        padding: 8px;
+        margin: 6px 0;
+        box-sizing: border-box;
+      }
+      button {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      .comment {
+        border-bottom: 1px solid #eee;
+        padding: 8px 0;
+      }
+      .comment-meta {
+        font-size: 0.85rem;
+        color: #666;
+      }
+      .comment-content {
+        white-space: pre-wrap;
+        margin-top: 4px;
+      }
+      a {
+        text-decoration: none;
+        color: #0077cc;
+      }
+    </style>
+  </head>
+  <body>
+    <a href="/">&larr; 목록으로</a>
+
+    <h1>{{ post.title }}</h1>
+
+    <div class="post-box">
+      <div class="meta">
+        말머리: {{ post.category }} |
+        작성자: {{ post.author }} |
+        작성 시간: {{ post.created_at }} |
+        조회: {{ post.views }} | 추천: {{ post.likes }}
+        <form action="{{ url_for('like_post', post_id=post.id) }}" method="post" style="display:inline;">
+          <button type="submit">추천 하기</button>
+        </form>
+      </div>
+      <div class="content">
+        {{ post.content }}
+      </div>
+    </div>
+
+    <h2>댓글</h2>
+
+    <!-- 댓글 목록 -->
+    <div>
+      {% if comments %}
+        {% for comment in comments %}
+        <div class="comment">
+          <div class="comment-meta">
+            {{ comment.commenter }} | {{ comment.created_at }}
+          </div>
+          <div class="comment-content">
+            {{ comment.content }}
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p>첫 번째 댓글을 남겨보세요.</p>
+      {% endif %}
+    </div>
+
+    <!-- 댓글 작성 폼 -->
+    <!-- !!! 여기 action, name 값이 Python 코드와 반드시 같아야 함 !!! -->
+    <form method="post" action="/post/{{ post.id }}/comment">
+      <h3>댓글 쓰기</h3>
+      <label>작성자</label><br />
+      <input type="text" name="commenter" placeholder="닉네임" required />
+
+      <label>내용</label><br />
+      <textarea
+        name="content"
+        rows="3"
+        placeholder="댓글 내용을 입력하세요"
+        required
+      ></textarea>
+
+      <br />
+      <button type="submit">댓글 등록</button>
+    </form>
+  </body>
+</html>

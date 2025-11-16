@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>학생 커뮤니티 게시판 - 0zip</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        /* === 베이지/브라운 테마 (4색 팔레트) === */
+        :root {
+            --custom-warm-brown: #735943;
+            --custom-warm-brown-hover: #664f3b;
+            --custom-page-bg: #F7F3E8;
+            --custom-caramel: #9D7B54;
+            --custom-sand: #EAD9C8;
+            --custom-light-brown: #B4936D;
+            --custom-pure-white: #FFFFFF;
+            --custom-text-main: #343a40;
+            --bs-primary: var(--custom-warm-brown);
+        }
+
+        body {
+            font-family: 'Inter', 'Pretendard', sans-serif;
+            background-color: var(--custom-page-bg);
+        }
+
+        .text-primary-action {
+            color: var(--bs-primary);
+        }
+
+        .btn-primary {
+            background-color: var(--bs-primary);
+            border-color: var(--bs-primary);
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--custom-warm-brown-hover);
+            border-color: var(--custom-warm-brown-hover);
+        }
+
+        .btn-outline-secondary {
+            border-width: 2px;
+            color: var(--custom-text-main);
+            border-color: var(--custom-caramel);
+            font-weight: 600;
+        }
+
+        .btn-outline-secondary:hover {
+            background-color: var(--custom-sand);
+            color: var(--custom-text-main);
+            border-color: var(--custom-light-brown);
+        }
+
+        /* 헤더 / 레이아웃 */
+        .board-shell {
+            background-color: var(--custom-pure-white);
+            border-radius: 1.25rem;
+            border: 2px solid var(--custom-light-brown);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            padding: 2.2rem 2.2rem 2.4rem;
+        }
+
+        .board-title {
+            font-weight: 800;
+        }
+
+        /* 검색 / 필터 영역 */
+        .control-section {
+            background: linear-gradient(135deg, var(--custom-pure-white) 0%, var(--custom-sand) 100%);
+            border-radius: 1rem;
+            border: 1px solid var(--custom-light-brown);
+            padding: 1.4rem 1.6rem;
+        }
+
+        .filter-select {
+            border: 2px solid var(--custom-light-brown);
+            border-radius: 0.75rem;
+            font-weight: 500;
+        }
+
+        .filter-select:focus {
+            border-color: var(--custom-warm-brown);
+            box-shadow: 0 0 0 0.18rem rgba(115, 89, 67, 0.25);
+        }
+
+        .search-bar-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .search-icon-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 999px;
+            border: 2px solid var(--custom-light-brown);
+            background-color: var(--custom-pure-white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .search-input {
+            border: 2px solid var(--custom-light-brown);
+            border-radius: 0.75rem;
+            font-weight: 500;
+            background-color: var(--custom-pure-white);
+        }
+
+        .search-input:focus {
+            border-color: var(--custom-warm-brown);
+            box-shadow: 0 0 0 0.18rem rgba(115, 89, 67, 0.25);
+        }
+
+        /* 게시글 목록 카드 */
+        .posts-section {
+            background-color: var(--custom-pure-white);
+            border-radius: 1rem;
+            border: 1px solid var(--custom-light-brown);
+            padding: 1.8rem;
+            min-height: 360px;
+        }
+
+        .post-card {
+            background: linear-gradient(to right, var(--custom-pure-white) 0%, var(--custom-sand) 100%);
+            border-radius: 0.9rem;
+            border: 1px solid var(--custom-light-brown);
+            padding: 1.1rem 1.3rem;
+            margin-bottom: 0.85rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .post-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+            border-color: var(--custom-warm-brown);
+        }
+
+        .badge-category {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.7rem;
+            border-radius: 999px;
+            border: 1px solid var(--custom-warm-brown);
+            color: var(--custom-warm-brown);
+            background-color: rgba(115, 89, 67, 0.05);
+            margin-right: 0.4rem;
+        }
+
+        .post-title {
+            font-weight: 600;
+            color: var(--custom-text-main);
+        }
+
+        .post-meta {
+            font-size: 0.8rem;
+            color: var(--custom-caramel);
+        }
+
+        /* 인기글 섹션 */
+        .popular-section {
+            background-color: var(--custom-caramel);
+            border-radius: 1rem;
+            padding: 1.4rem 1.5rem;
+            color: #fff;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+        }
+
+        .popular-item {
+            background-color: rgba(255, 255, 255, 0.14);
+            border-radius: 0.6rem;
+            padding: 0.6rem 0.7rem;
+            margin-bottom: 0.4rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .popular-item:hover {
+            background-color: rgba(255, 255, 255, 0.25);
+            transform: translateX(4px);
+        }
+
+        .popular-rank {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background-color: rgba(0, 0, 0, 0.15);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            margin-right: 0.35rem;
+        }
+
+        /* 글쓰기 버튼 */
+        .write-btn {
+            position: fixed;
+            bottom: 3rem;
+            right: 3rem;
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--custom-caramel) 0%, var(--custom-warm-brown) 100%);
+            color: #fff;
+            border: none;
+            font-size: 1.9rem;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+            transition: all 0.25s ease;
+            z-index: 999;
+        }
+
+        .write-btn:hover {
+            transform: scale(1.08) rotate(90deg);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        /* 상세 페이지 */
+        .detail-box {
+            background-color: var(--custom-pure-white);
+            border-radius: 1rem;
+            border: 1px solid var(--custom-light-brown);
+            padding: 1.8rem;
+        }
+
+        .detail-meta {
+            font-size: 0.85rem;
+            color: var(--custom-caramel);
+            border-bottom: 1px dashed var(--custom-light-brown);
+            padding-bottom: 0.7rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .detail-content {
+            white-space: pre-line;
+            line-height: 1.6;
+            color: var(--custom-text-main);
+        }
+
+        .comment-card {
+            border-radius: 0.75rem;
+            border: 1px solid var(--custom-sand);
+            padding: 0.9rem 1rem;
+            background-color: #fff;
+            margin-bottom: 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        .comment-meta {
+            font-size: 0.78rem;
+            color: var(--custom-caramel);
+        }
+
+        .comment-empty {
+            border-radius: 0.75rem;
+            border: 1px dashed var(--custom-sand);
+            padding: 1.2rem;
+            text-align: center;
+            color: var(--custom-caramel);
+            background-color: rgba(255, 255, 255, 0.7);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+        }
+
+        @media (max-width: 767.98px) {
+            .board-shell {
+                padding: 1.6rem 1.25rem 2rem;
+            }
+
+            .detail-box {
+                padding: 1.4rem 1.2rem;
+            }
+        }
+    </style>
+</head>
+
+<body class="d-flex flex-column min-vh-100 p-4 p-md-5">
+
+    <!-- 헤더 -->
+    <header class="text-center mb-4">
+        <a href="{{ url_for('home') }}" class="h2 fw-bold text-primary-action mb-0 text-decoration-none text-nowrap">
+            0zip
+        </a>
+    </header>
+
+    <main class="container-fluid flex-grow-1">
+        <div class="row justify-content-center">
+            <div class="col-12 col-xl-10">
+                <div class="board-shell">
+
+                    <!-- 제목 -->
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <h1 class="board-title text-primary-action mb-0">
+                            <i class="bi bi-people-fill me-2"></i>학생 커뮤니티 게시판
+                        </h1>
+                        <small class="text-muted">※ 데이터베이스 연동 전, 프론트에서만 동작하는 데모 화면입니다.</small>
+                    </div>
+
+                    <!-- 리스트 영역 -->
+                    <section id="listView">
+                        <!-- 필터/검색 -->
+                        <div class="control-section mb-4">
+                            <div class="row g-3 align-items-center">
+                                <div class="col-12 col-md-4">
+                                    <label class="form-label fw-semibold mb-1">말머리</label>
+                                    <select id="filterCategory" class="form-select filter-select">
+                                        <option value="all">전체 보기</option>
+                                        <option value="공지">공지</option>
+                                        <option value="일반">일반</option>
+                                        <option value="질문">질문</option>
+                                        <option value="나눔">나눔</option>
+                                    </select>
+                                </div>
+                                <div class="col-12 col-md-8">
+                                    <label class="form-label fw-semibold mb-1">검색</label>
+                                    <div class="search-bar-wrapper">
+                                        <div class="search-icon-circle">
+                                            <i class="bi bi-search text-primary-action"></i>
+                                        </div>
+                                        <input type="text" id="searchKeyword" class="form-control search-input"
+                                            placeholder="검색어를 입력하세요 (제목 + 내용)">
+                                        <button class="btn btn-primary px-4" type="button" onclick="applyFilters()">
+                                            검색
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-4">
+                            <!-- 왼쪽: 게시글 목록 -->
+                            <div class="col-12 col-lg-8">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h5 class="mb-0 text-primary-action fw-bold">
+                                        <i class="bi bi-list-ul me-2"></i>전체 게시글
+                                    </h5>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-outline-secondary"
+                                            onclick="setSortMode('recent')">최신순</button>
+                                        <button type="button" class="btn btn-outline-secondary"
+                                            onclick="setSortMode('views')">조회수순</button>
+                                        <button type="button" class="btn btn-outline-secondary"
+                                            onclick="setSortMode('likes')">추천순</button>
+                                    </div>
+                                </div>
+
+                                <div id="postList" class="posts-section">
+                                    <div class="post-card">
+                                        {% if posts %}
+                                        {% for post in posts[:10] %}
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <div>
+
+                                                <span class="badge-category">{{ post.category }}</span>
+                                                <span class="post-title">{{ post.title }}</span>
+                                            </div>
+                                            <span class="post-meta">
+                                                <i class="bi bi-person-circle me-1"></i>{{ post.author }}
+                                            </span>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="post-meta">
+                                                작성일: {{ post.created_at }}
+                                            </span>
+                                            <span class="post-meta">
+                                                <i class="bi bi-eye me-1"></i>{{ post.views }}
+                                                <span class="ms-2"><i class="bi bi-hand-thumbs-up me-1"></i>{{
+                                                    post.likes }}</span>
+                                            </span>
+                                        </div>
+                                        {% endfor %}
+                                        {% else %}
+                                        <p class="text-center text-muted">게시글이 없습니다.</p>
+                                        {% endif %}
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 오른쪽: 인기글 -->
+                            <div class="col-12 col-lg-4">
+                                <div class="popular-section h-100">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <h6 class="fw-bold mb-0">
+                                            <i class="bi bi-fire me-2"></i>인기글 TOP 5
+                                        </h6>
+                                        <small class="opacity-75">조회수 기준</small>
+                                    </div>
+                                    <div id="popularList">
+                                        <div class="popular-item">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <span class="popular-rank">${idx + 1}</span>
+                                                    <span class="fw-semibold">${post.title}</span>
+                                                </div>
+                                                <small><i class="bi bi-eye me-1"></i>${post.views}</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 상세 보기 영역 -->
+                    <section id="detailView" class="d-none">
+                        <div class="mb-3">
+                            <button class="btn btn-link text-decoration-none ps-0" type="button" onclick="backToList()">
+                                ← 목록으로
+                            </button>
+                        </div>
+
+                        <h2 id="detailTitle" class="mb-3"></h2>
+
+                        <div class="detail-box mb-4">
+                            <div id="detailMeta" class="detail-meta"></div>
+                            <div id="detailContent" class="detail-content"></div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h4 class="mb-0 text-primary-action">댓글</h4>
+                            <button id="likeBtn" class="btn btn-outline-secondary btn-sm" type="button">
+                                <i class="bi bi-hand-thumbs-up me-1"></i><span id="likeText">추천 하기</span>
+                            </button>
+                        </div>
+
+                        <div id="commentList" class="mb-4">
+                            <!-- JS로 렌더링 -->
+                        </div>
+
+                        <div class="detail-box">
+                            <h5 class="mb-3">댓글 쓰기</h5>
+                            <div class="mb-3">
+                                <label class="form-label">작성자</label>
+                                <input type="text" class="form-control" id="commentAuthor" placeholder="닉네임">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">내용</label>
+                                <textarea class="form-control" id="commentContent" rows="4"
+                                    placeholder="댓글 내용을 입력하세요"></textarea>
+                            </div>
+                            <button class="btn btn-primary" type="button" onclick="submitComment()">
+                                댓글 등록
+                            </button>
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 글쓰기 버튼 -->
+    <button class="write-btn" type="button" data-bs-toggle="modal" data-bs-target="#writeModal">
+        <i class="bi bi-plus-lg"></i>
+    </button>
+
+    <!-- 글쓰기 모달 -->
+    <div class="modal fade" id="writeModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-pencil-square me-2"></i>새 글 작성
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">말머리</label>
+                        <select id="writeCategory" class="form-select">
+                            <option value="공지">공지</option>
+                            <option value="일반" selected>일반</option>
+                            <option value="질문">질문</option>
+                            <option value="나눔">나눔</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">제목</label>
+                        <input type="text" id="writeTitle" class="form-control" placeholder="제목을 입력하세요">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">내용</label>
+                        <textarea id="writeContent" class="form-control" rows="8" placeholder="내용을 입력하세요"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">작성자</label>
+                        <input type="text" id="writeAuthor" class="form-control" placeholder="닉네임을 입력하세요">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                    <button class="btn btn-primary" type="button" onclick="submitPost()">작성 완료</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 푸터 -->
+    <footer class="text-center text-secondary mt-5 mb-4">
+        <p class="mt-3 mb-0 opacity-75" style="font-size: 0.8rem;">© 2025 세상에 나쁜 코드는 없다. All rights reserved.</p>
+    </footer>
+
+    <!-- JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+
+        let currentSortMode = 'recent'; // recent | views | likes
+        let currentPostId = null;
+
+        function applyFilters() {
+            const keyword = document.getElementById('searchKeyword').value.trim();
+            const category = document.getElementById('filterCategory').value;
+
+            let filtered = [...posts];
+
+            if (category !== 'all') {
+                filtered = filtered.filter(p => p.category === category);
+            }
+
+            if (keyword) {
+                filtered = filtered.filter(p =>
+                    p.title.includes(keyword) || p.content.includes(keyword)
+                );
+            }
+
+            renderPostList(filtered);
+        }
+
+        function setSortMode(mode) {
+            currentSortMode = mode;
+            applyFilters();
+        }
+
+        function getSorted(postsArr) {
+            const arr = [...postsArr];
+            if (currentSortMode === 'views') {
+                arr.sort((a, b) => b.views - a.views);
+            } else if (currentSortMode === 'likes') {
+                arr.sort((a, b) => b.likes - a.likes);
+            } else {
+                arr.sort((a, b) => b.id - a.id); // id 기준 최신순
+            }
+            return arr;
+        }
+
+        function renderPostList(list = posts) {
+            const container = document.getElementById('postList');
+            const sorted = getSorted(list);
+
+            if (!sorted.length) {
+                container.innerHTML = '<p class="text-center text-muted py-5 mb-0">등록된 게시글이 없습니다.</p>';
+                return;
+            }
+
+
+            renderPopular();
+        }
+
+        function renderPopular() {
+            const popularContainer = document.getElementById('popularList');
+            const sorted = [...posts].sort((a, b) => b.views - a.views).slice(0, 5);
+
+            if (!sorted.length) {
+                popularContainer.innerHTML = '<p class="mb-0 text-center opacity-75">인기글이 없습니다.</p>';
+                return;
+            }
+
+            popularContainer.innerHTML = sorted.map((post, idx) => `
+
+            `).join('');
+        }
+
+        function openPost(id) {
+            const post = posts.find(p => p.id === id);
+            if (!post) return;
+
+            currentPostId = id;
+            post.views += 1;
+
+            document.getElementById('detailTitle').textContent = post.title;
+            document.getElementById('detailMeta').textContent =
+                `말머리: ${post.category} | 작성자: ${post.author} | 작성 시간: ${post.createdAt} | 조회: ${post.views} | 추천: ${post.likes}`;
+            document.getElementById('detailContent').textContent = post.content;
+
+            renderComments(post);
+
+            document.getElementById('listView').classList.add('d-none');
+            document.getElementById('detailView').classList.remove('d-none');
+
+            renderPostList(); // 조회수 증가 반영
+        }
+
+        function backToList() {
+            currentPostId = null;
+            document.getElementById('listView').classList.remove('d-none');
+            document.getElementById('detailView').classList.add('d-none');
+        }
+
+        function renderComments(post) {
+            const container = document.getElementById('commentList');
+            if (!post.comments.length) {
+                container.innerHTML = '<div class="comment-empty">첫 번째 댓글을 남겨보세요.</div>';
+                return;
+            }
+
+            container.innerHTML = post.comments.map(c => `
+                <div class="comment-card">
+                    <div class="comment-meta mb-1">${c.author} | ${c.createdAt}</div>
+                    <div>${c.content}</div>
+                </div>
+            `).join('');
+        }
+
+        function submitComment() {
+            if (!currentPostId) return;
+
+            const author = document.getElementById('commentAuthor').value.trim() || '익명';
+            const content = document.getElementById('commentContent').value.trim();
+
+            if (!content) {
+                alert('댓글 내용을 입력해주세요.');
+                return;
+            }
+
+            const post = posts.find(p => p.id === currentPostId);
+            if (!post) return;
+
+            const now = new Date();
+            const timeStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ` +
+                `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            post.comments.push({ author, content, createdAt: timeStr });
+
+            document.getElementById('commentAuthor').value = '';
+            document.getElementById('commentContent').value = '';
+
+            renderComments(post);
+        }
+
+        document.getElementById('likeBtn').addEventListener('click', () => {
+            if (!currentPostId) return;
+            const post = posts.find(p => p.id === currentPostId);
+            if (!post) return;
+            post.likes += 1;
+            document.getElementById('detailMeta').textContent =
+                `말머리: ${post.category} | 작성자: ${post.author} | 작성 시간: ${post.createdAt} | 조회: ${post.views} | 추천: ${post.likes}`;
+            renderPostList();
+        });
+
+        function submitPost() {
+            const category = document.getElementById('writeCategory').value;
+            const title = document.getElementById('writeTitle').value.trim();
+            const content = document.getElementById('writeContent').value.trim();
+            const author = document.getElementById('writeAuthor').value.trim() || '익명';
+
+            if (!title || !content) {
+                alert('제목과 내용을 입력해주세요.');
+                return;
+            }
+
+            const now = new Date();
+            const timeStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ` +
+                `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            const newId = posts.length ? Math.max(...posts.map(p => p.id)) + 1 : 1;
+
+            posts.push({
+                id: newId,
+                category,
+                title,
+                author,
+                createdAt: timeStr,
+                views: 0,
+                likes: 0,
+                content,
+                comments: []
+            });
+
+            document.getElementById('writeTitle').value = '';
+            document.getElementById('writeContent').value = '';
+            document.getElementById('writeAuthor').value = '';
+
+            const modalEl = document.getElementById('writeModal');
+            const modalInstance = bootstrap.Modal.getInstance(modalEl);
+            modalInstance.hide();
+
+            applyFilters();
+        }
+
+        // 초기 렌더링
+        renderPostList();
+    </script>
+</body>
+
+</html>

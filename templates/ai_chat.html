@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>학습 도우미 AI - zero</title>
+
+    <!-- Bootstrap CSS CDN 로드 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- 사용자 정의 스타일 (베이지/브라운 테마) -->
+    <style>
+        /* === 베이지/브라운 테마 변수 === */
+        :root {
+            /* 주 색상 */
+            --custom-warm-brown: #735943;
+            --custom-warm-brown-hover: #664f3b;
+            --custom-page-bg: #F7F3E8;
+
+            /* 보조 색상 */
+            --custom-caramel: #9D7B54;
+            --custom-sand: #EAD9C8;
+            --custom-light-brown: #B4936D;
+            --custom-pure-white: #FFFFFF;
+
+            --custom-text-main: #343a40;
+            --custom-bg-light-frost: rgba(234, 217, 200, 0.85);
+            --custom-bg-frost-hover: rgba(255, 255, 255, 0.95);
+
+            --bs-primary: var(--custom-warm-brown);
+            --bs-primary-rgb: 115, 89, 67;
+        }
+
+        body {
+            font-family: 'Inter', 'Pretendard', sans-serif;
+            background-color: var(--custom-page-bg);
+        }
+
+        .text-primary-action {
+            color: var(--bs-primary);
+        }
+
+        .btn-primary {
+            background-color: var(--bs-primary);
+            border-color: var(--bs-primary);
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--custom-warm-brown-hover);
+            border-color: var(--custom-warm-brown-hover);
+        }
+
+        /* 대화창 크기 및 정렬 */
+        .chat-card {
+            min-height: 85vh;
+            max-width: 900px;
+            width: 100%;
+            background-color: var(--custom-pure-white);
+        }
+
+        .chat-container {
+            flex-grow: 1;
+            max-height: 65vh;
+            overflow-y: auto;
+            padding-right: 15px;
+        }
+
+        .chat-bubble {
+            max-width: 75%;
+            padding: 0.75rem 1.25rem;
+            border-radius: 1.25rem;
+            margin-bottom: 0.75rem;
+            display: inline-block;
+            word-wrap: break-word;
+            opacity: 0;
+            transform: translateY(10px);
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chat-bubble.user {
+            background-color: var(--custom-light-brown);
+            color: white;
+            border: 2px solid var(--custom-warm-brown);
+            border-bottom-right-radius: 0.25rem;
+            margin-left: auto;
+        }
+
+        .chat-bubble.ai {
+            background-color: var(--custom-sand);
+            color: var(--custom-text-main);
+            border: 1px solid var(--custom-light-brown);
+            border-bottom-left-radius: 0.25rem;
+            margin-right: auto;
+        }
+
+        /* AI 프로필 스타일 */
+        .ai-profile-name {
+            font-size: 0.85rem;
+            color: var(--custom-caramel);
+            margin-bottom: 0.2rem;
+            font-weight: 600;
+        }
+
+        .chat-input-wrapper {
+            position: sticky;
+            bottom: 0;
+            background-color: var(--custom-pure-white);
+            border-top: 1px solid var(--custom-light-brown);
+            padding: 1rem;
+        }
+
+        .chat-input-container {
+            background-color: var(--custom-pure-white);
+            border: 1px solid var(--custom-light-brown);
+            border-radius: 1.5rem;
+            padding: 0.5rem 0.75rem;
+        }
+
+        .chat-input {
+            border: none;
+            box-shadow: none !important;
+            resize: none;
+            max-height: 150px;
+            font-weight: 600;
+        }
+
+        .chat-input:focus {
+            border: none;
+            box-shadow: none !important;
+        }
+
+        .btn-send {
+            background-color: var(--bs-primary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+        }
+
+        .btn-send:hover {
+            background-color: var(--custom-warm-brown-hover);
+            color: white;
+        }
+
+        .btn-attach {
+            background: none;
+            border: none;
+            color: var(--custom-caramel);
+            font-size: 1.25rem;
+        }
+
+        .btn-attach:hover {
+            color: var(--bs-primary);
+        }
+
+        /* 타이핑 애니메이션 (나중에 AJAX 쓰면 활용 가능) */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+        }
+
+        .typing-indicator span {
+            height: 8px;
+            width: 8px;
+            background-color: var(--custom-light-brown);
+            border-radius: 50%;
+            display: inline-block;
+            margin: 0 2px;
+            animation: bounce 1.4s infinite both;
+        }
+
+        .typing-indicator span:nth-child(1) {
+            animation-delay: 0.0s;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0);
+            }
+
+            40% {
+                transform: scale(1.0);
+            }
+        }
+    </style>
+</head>
+
+<body class="d-flex flex-column min-vh-100 p-4 p-md-5">
+
+    <!-- 1. 심플 로고 (홈으로 가기) -->
+    <header class="text-center mb-4">
+        <a href="{{ url_for('home') }}" class="h2 fw-bold text-primary-action mb-0 text-decoration-none text-nowrap">
+            0zip
+        </a>
+    </header>
+
+    <!-- 2. 메인 콘텐츠 (AI 채팅 카드) -->
+    <main class="container-fluid flex-grow-1 d-flex flex-column justify-content-center align-items-center">
+        <div class="row justify-content-center flex-grow-1 w-100">
+            <div class="col-12 col-md-10 col-lg-10 h-100 d-flex justify-content-center">
+
+                <div class="card shadow-lg border-0 rounded-4 d-flex flex-column chat-card">
+
+                    <!-- 채팅 메시지 표시 영역 -->
+                    <div class="card-body p-4 d-flex flex-column" style="overflow-y: hidden;">
+                        <div class="chat-container mb-3" id="chatContainer">
+                            {% if conversation and conversation|length > 0 %}
+                            {% for msg in conversation %}
+                            {% if msg.role == 'user' %}
+                            <div class="d-flex justify-content-end flex-column align-items-end">
+                                <div class="chat-bubble user">
+                                    {{ msg.content | replace('\n', '<br>') | safe }}
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="d-flex flex-column align-items-start">
+                                <div class="ai-profile-name">zero</div>
+                                <div class="chat-bubble ai">
+                                    {{ msg.content | replace('\n', '<br>') | safe }}
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% endfor %}
+                            {% else %}
+                            {# 처음 접속 시 app.py에서 온 안내 문구 출력 #}
+                            <div class="d-flex flex-column align-items-start">
+                                <div class="ai-profile-name">zero</div>
+                                <div class="chat-bubble ai">
+                                    {% set lines = intro_message.split('\n') %}
+                                    <b>{{ lines[0] }}</b><br>
+                                    {{ lines[1:] | join('\n') | replace('\n', '<br>') | safe }}
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- 채팅 입력 폼 (카드 바닥에 붙임) -->
+                        <div class="chat-input-wrapper mt-auto">
+                            <form method="post" id="chatForm">
+                                <div class="chat-input-container d-flex align-items-center">
+
+                                    <!-- 첨부파일 버튼 (기능은 나중에 붙여도 됨) -->
+                                    <button class="btn btn-attach" type="button" id="attachButton" title="파일 첨부">
+                                        <i class="bi bi-paperclip"></i>
+                                    </button>
+
+                                    <textarea class="form-control chat-input" id="userInput" name="user_message"
+                                        placeholder="AI에게 질문을 입력하세요... (Enter: 보내기 / Shift+Enter: 줄바꿈)"
+                                        rows="1"></textarea>
+
+                                    <button class="btn btn-send d-flex align-items-center justify-content-center ms-2"
+                                        type="submit">
+                                        <i class="bi bi-arrow-up"></i>
+                                    </button>
+                                </div>
+
+                                <div class="d-flex justify-content-end mt-2 gap-2">
+                                    <button type="submit" name="action" value="reset"
+                                        class="btn btn-outline-danger btn-sm">
+                                        대화 초기화
+                                    </button>
+                                    <button type="submit" name="action" value="save"
+                                        class="btn btn-outline-success btn-sm">
+                                        대화 저장
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- 3. 심플 푸터 (카피라이트) -->
+    <footer class="text-center text-secondary mt-5 mb-4">
+        <p class="mt-3 mb-0 opacity-75" style="font-size: 0.8rem;">© 2025 세상에 나쁜 코드는 없다. All rights reserved.</p>
+    </footer>
+
+    <!-- Bootstrap JS Bundle (Popper.js 포함) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- JS: 자동 스크롤 + Enter 전송 + textarea 자동 높이 -->
+    <script>
+        const chatContainer = document.getElementById('chatContainer');
+        const chatForm = document.getElementById('chatForm');
+        const userInput = document.getElementById('userInput');
+
+        // 페이지 로드 시 대화창 맨 아래로 자동 스크롤
+        if (chatContainer) {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // Textarea 높이 자동 조절
+        userInput.addEventListener('input', () => {
+            userInput.style.height = 'auto';
+            userInput.style.height = (userInput.scrollHeight) + 'px';
+        });
+
+        // Enter: 전송 / Shift+Enter: 줄바꿈
+        userInput.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();      // 줄바꿈 막고
+                chatForm.submit();          // 폼 전송 (Flask로 POST)
+            }
+            // Shift+Enter는 기본 동작(줄바꿈) 그대로 둠
+        });
+    </script>
+</body>
+
+
+</html>

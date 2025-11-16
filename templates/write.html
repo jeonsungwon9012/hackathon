@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>새 글 작성 - 0zip 커뮤니티</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        :root {
+            --custom-warm-brown: #735943;
+            --custom-warm-brown-hover: #664f3b;
+            --custom-page-bg: #F7F3E8;
+            --custom-caramel: #9D7B54;
+            --custom-light-brown: #B4936D;
+            --custom-pure-white: #FFFFFF;
+            --custom-text-main: #343a40;
+            --bs-primary: var(--custom-warm-brown);
+        }
+        body {
+            font-family: 'Inter', 'Pretendard', sans-serif;
+            background-color: var(--custom-page-bg);
+        }
+        .text-primary-action { color: var(--bs-primary); }
+
+        .form-shell {
+            background-color: var(--custom-pure-white);
+            border-radius: 1.25rem;
+            border: 2px solid var(--custom-light-brown);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            padding: 2.2rem 2.2rem 2.4rem;
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100 p-4 p-md-5">
+
+<header class="text-center mb-4">
+    <a href="{{ url_for('home') }}"
+       class="h2 fw-bold text-primary-action mb-0 text-decoration-none text-nowrap">
+        0zip
+    </a>
+</header>
+
+<main class="container-fluid flex-grow-1">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-8">
+            <div class="form-shell">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="mb-0 text-primary-action">
+                        <i class="bi bi-pencil-square me-2"></i>새 글 작성
+                    </h3>
+                    <a href="{{ url_for('show_board') }}" class="btn btn-link">← 목록으로</a>
+                </div>
+
+                <form action="{{ url_for('create_post') }}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">말머리</label>
+                        <select name="category" class="form-select">
+                            <option value="공지">공지</option>
+                            <option value="일반" selected>일반</option>
+                            <option value="질문">질문</option>
+                            <option value="나눔">나눔</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">제목</label>
+                        <input type="text" name="title" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">작성자</label>
+                        <input type="text" name="author" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">내용</label>
+                        <textarea name="content" class="form-control" rows="10" required></textarea>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ url_for('show_board') }}" class="btn btn-secondary">취소</a>
+                        <button type="submit" class="btn btn-primary">작성 완료</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="text-center text-secondary mt-5 mb-4">
+    <p class="mt-3 mb-0 opacity-75" style="font-size: 0.8rem;">
+        © 2025 세상에 나쁜 코드는 없다. All rights reserved.
+    </p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

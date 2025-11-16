@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>프로필 설정 - 커뮤니티</title>
+    
+    <!-- Bootstrap CSS CDN 로드 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <!-- 사용자 정의 스타일 (베이지/브라운 테마) -->
+    <style>
+        :root {
+            --custom-warm-brown: #735943;
+            --custom-warm-brown-hover: #664f3b;
+            --custom-page-bg: #F7F3E8; 
+            --custom-text-main: #343a40;
+            --bs-primary: var(--custom-warm-brown);
+            --bs-primary-rgb: 115, 89, 67;
+        }
+        body {
+            font-family: 'Inter', 'Pretendard', sans-serif;
+            background-color: var(--custom-page-bg); 
+        }
+        .text-primary-action { color: var(--bs-primary); }
+        .btn-primary {
+            background-color: var(--bs-primary);
+            border-color: var(--bs-primary);
+            font-weight: 600;
+        }
+        .btn-primary:hover {
+            background-color: var(--custom-warm-brown-hover);
+            border-color: var(--custom-warm-brown-hover);
+        }
+        /* 라디오 버튼을 버튼처럼 보이게 하는 CSS */
+        .form-check-input[type="radio"] {
+            display: none; 
+        }
+        .form-check-input[type="radio"]:checked + .btn {
+            background-color: var(--bs-primary); 
+            color: white;
+            border-color: var(--bs-primary);
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100 justify-content-center align-items-center p-4 p-md-5">
+
+    <!-- [수정] 1. 심플 로고 (홈으로 가기) -->
+    <header class="text-center mb-4">
+        <a href="{{ url_for('home') }}" class="h2 fw-bold text-primary-action mb-0 text-decoration-none">
+            0zip
+        </a>
+    </header>
+
+    <!-- 2. 메인 콘텐츠 (프로필 설정 카드) -->
+    <main class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-8 col-lg-6" style="max-width: 600px;">
+                
+                <!-- 프로필 설정 카드 -->
+                <div class="card shadow-lg border-0 rounded-4 bg-white">
+                    <div class="card-body p-4 p-md-5">
+                        
+                        <!-- Flask Flash 메시지 표시 -->
+                        {% with messages = get_flashed_messages(with_categories=true) %}
+                          {% if messages %}
+                            {% for category, message in messages %}
+                              <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                              </div>
+                            {% endfor %}
+                          {% endif %}
+                        {% endwith %}
+
+                        <!-- 닉네임이 있는지 여부에 따라 제목 변경 -->
+                        {% if current_nickname %}
+                            <h1 class="card-title text-center text-primary-action mb-4">프로필 수정</h1>
+                            <p class="text-center text-muted mb-4">닉네임 또는 학생 유형을 변경할 수 있습니다.</p>
+                        {% else %}
+                            <h1 class="card-title text-center text-primary-action mb-4">프로필 설정</h1>
+                            <p class="text-center text-muted mb-4">회원가입이 완료되었습니다! 마지막 단계입니다.</p>
+                        {% endif %}
+                        
+                        <form method="POST" action="{{ url_for('setup_profile') }}" id="setupForm">
+                            
+                            <!-- 1. 학생 유형 선택 -->
+                            <div class="form-group mb-4">
+                                <label class="form-label fw-bold">학생 유형을 선택해 주세요 (필수)</label>
+                                <div class="d-flex gap-3">
+                                    <div class="form-check form-check-inline flex-fill">
+                                        <input class="form-check-input" type="radio" name="student_type" id="type_secondary" value="secondary" required
+                                               {% if current_type == 'secondary' %}checked{% endif %}>
+                                        <label class="form-check-label w-100 btn btn-outline-secondary rounded-3" for="type_secondary">
+                                            <i class="bi bi-person-badge"></i> 중학생 / 고등학생
+                                        </label>
+                                    </div>
+                                    <div class="form-check form-check-inline flex-fill">
+                                        <input class="form-check-input" type="radio" name="student_type" id="type_university" value="university" required
+                                               {% if current_type == 'university' %}checked{% endif %}>
+                                        <label class="form-check-label w-100 btn btn-outline-secondary rounded-3" for="type_university">
+                                            <i class="bi bi-mortarboard-fill"></i> 대학생
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 2. 닉네임 설정 -->
+                            <div class="form-group mb-4">
+                                <label for="nickname" class="form-label fw-bold">닉네임 (1~8자, 영문/한글)</label>
+                                <input type="text" class="form-control form-control-lg rounded-3" id="nickname" name="nickname" required
+                                       onkeyup="checkNicknameAvailability()" value="{{ current_nickname or '' }}">
+                                <small id="nicknameFeedback" class="form-text mt-1 d-block"></small>
+                            </div>
+                            
+                            <!-- 최종 제출 버튼 -->
+                            <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill" id="setupButton">
+                                {% if current_nickname %}
+                                    프로필 저장
+                                {% else %}
+                                    설정 완료 및 시작하기
+                                {% endif %}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- [수정] 3. 심플 푸터 (카피라이트) -->
+    <footer class="text-center text-secondary mt-5 mb-4">
+        <p class="mt-3 mb-0 opacity-75" style="font-size: 0.8rem;">© 2025 세상에 나쁜 코드는 없다. All rights reserved.</p>
+    </footer>
+
+    <!-- Bootstrap JS Bundle (Popper.js 포함) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- === [AJAX 스크립트 (기능 유지)] === -->
+    <script id="setup-script-data"
+        data-nickname-available="{{ 'true' if current_nickname else 'false' }}"
+        data-check-url="{{ url_for('check_nickname') }}">
+    </script>
+    <script>
+        const scriptData = document.getElementById('setup-script-data');
+        const checkNicknameUrl = scriptData.dataset.checkUrl;
+        let isNicknameAvailable = (scriptData.dataset.nicknameAvailable === 'true');
+
+        const nicknameInput = document.getElementById('nickname');
+        const feedbackElement = document.getElementById('nicknameFeedback');
+        const setupButton = document.getElementById('setupButton');
+        
+        let timer = null;
+
+        function checkNicknameAvailability() {
+            clearTimeout(timer); 
+
+            timer = setTimeout(() => {
+                const nickname = nicknameInput.value;
+                
+                if (nickname.length === 0) {
+                    feedbackElement.textContent = '';
+                    isNicknameAvailable = false;
+                    updateButtonState();
+                    return;
+                }
+                
+                if (isNicknameAvailable && nickname === "{{ current_nickname or '' }}") {
+                    feedbackElement.textContent = '기존 닉네임입니다.';
+                    feedbackElement.className = 'form-text text-muted';
+                    isNicknameAvailable = true;
+                    updateButtonState();
+                    return;
+                }
+                
+                feedbackElement.textContent = '확인 중...';
+                feedbackElement.className = 'form-text text-muted';
+
+                fetch(checkNicknameUrl, { 
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nickname: nickname })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    feedbackElement.textContent = data.message;
+                    isNicknameAvailable = data.available;
+                    feedbackElement.className = data.available ? 'form-text text-success fw-bold' : 'form-text text-danger fw-bold';
+                    updateButtonState();
+                })
+                .catch(error => {
+                    isNicknameAvailable = false;
+                    updateButtonState();
+                });
+            }, 300); 
+        }
+        
+        function getStudentType() {
+            return document.querySelector('input[name="student_type"]:checked');
+        }
+
+        function updateButtonState() {
+            const studentTypeSelected = getStudentType();
+            setupButton.disabled = !(isNicknameAvailable && studentTypeSelected);
+        }
+        
+        document.querySelectorAll('input[name="student_type"]').forEach(radio => {
+            radio.addEventListener('change', updateButtonState);
+        });
+
+        updateButtonState();
+    </script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>중·고등학생 게시글 - 0zip</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        :root {
+            --custom-warm-brown: #735943;
+            --custom-warm-brown-hover: #664f3b;
+            --custom-page-bg: #F7F3E8;
+            --custom-caramel: #9D7B54;
+            --custom-sand: #EAD9C8;
+            --custom-light-brown: #B4936D;
+            --custom-pure-white: #FFFFFF;
+            --custom-text-main: #343a40;
+            --bs-primary: var(--custom-warm-brown);
+        }
+
+        body {
+            font-family: 'Inter', 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+            background-color: var(--custom-page-bg);
+        }
+
+        .text-primary-action {
+            color: var(--bs-primary);
+        }
+
+        /* 상단 목록으로 링크 */
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            font-weight: 600;
+            color: #0d6efd;
+            text-decoration: none;
+            margin-bottom: 1rem;
+        }
+        .back-link i {
+            font-size: 1.25rem;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+            color: #0b5ed7;
+        }
+
+        .post-wrapper {
+            background-color: var(--custom-pure-white);
+            border-radius: 1rem;
+            border: 1px solid var(--custom-sand);
+            padding: 2.5rem 2rem;
+        }
+
+        .post-title-main {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--custom-warm-brown);
+            margin-bottom: 0.75rem;
+        }
+
+        .post-meta-bar {
+            font-size: 0.9rem;
+            color: var(--custom-caramel);
+            margin-bottom: 1.5rem;
+        }
+
+        .post-content-box {
+            border-radius: 0.75rem;
+            border: 1px solid var(--custom-light-brown);
+            background-color: var(--custom-pure-white);
+            padding: 1.5rem;
+            white-space: pre-wrap;
+            line-height: 1.6;
+            color: var(--custom-text-main);
+        }
+
+        .section-card {
+            margin-top: 2rem;
+            border-radius: 1rem;
+            border: 1px solid var(--custom-light-brown);
+            background-color: var(--custom-pure-white);
+            padding: 1.75rem 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--custom-warm-brown);
+            margin-bottom: 1.25rem;
+        }
+
+        .comment-item {
+            border-radius: 0.75rem;
+            border: 1px solid var(--custom-sand);
+            padding: 1rem 1.25rem;
+            margin-bottom: 0.75rem;
+            background-color: #fffdf9;
+        }
+
+        .comment-meta {
+            font-size: 0.85rem;
+            color: var(--custom-caramel);
+            margin-bottom: 0.5rem;
+        }
+
+        .comment-author {
+            font-weight: 600;
+        }
+
+        .comment-content {
+            white-space: pre-wrap;
+            color: var(--custom-text-main);
+        }
+
+        .no-comments {
+            font-size: 0.95rem;
+            color: #999999;
+            margin: 0;
+        }
+
+        .comment-form-label {
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            color: var(--custom-text-main);
+        }
+
+        .comment-input,
+        .comment-textarea {
+            border-radius: 0.5rem;
+            border: 1px solid var(--custom-sand);
+        }
+
+        .comment-input:focus,
+        .comment-textarea:focus {
+            border-color: var(--custom-warm-brown);
+            box-shadow: 0 0 0 0.2rem rgba(115, 89, 67, 0.25);
+        }
+
+        .btn-comment-submit {
+            background-color: var(--custom-warm-brown);
+            border-color: var(--custom-warm-brown);
+            font-weight: 600;
+            padding-inline: 1.5rem;
+        }
+
+        .btn-comment-submit:hover {
+            background-color: var(--custom-warm-brown-hover);
+            border-color: var(--custom-warm-brown-hover);
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100 p-4 p-md-5">
+<header class="text-center mb-4">
+    <a href="{{ url_for('home') }}" class="h2 fw-bold text-primary-action mb-0 text-decoration-none text-nowrap">
+        0zip
+    </a>
+</header>
+
+<main class="container-fluid flex-grow-1">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-9">
+            <div class="post-wrapper shadow-sm">
+                <div class="mb-3">
+                    <a href="{{ url_for('secondary_board') }}" class="back-link">
+                        <i class="bi bi-arrow-left-short"></i>
+                        목록으로
+                    </a>
+                </div>
+
+                <h1 class="post-title-main">{{ post.title }}</h1>
+                <div class="post-meta-bar">
+                    {% if post.category %}말머리: {{ post.category }} | {% endif %}
+                    작성자: {{ post.author }} | 작성 시간: {{ post.created_at }} | 조회: {{ post.views }}
+                </div>
+
+                <div class="post-content-box mb-2">
+                    {{ post.content }}
+                </div>
+
+                <!-- 댓글 목록 -->
+                <section class="section-card mt-4">
+                    <h2 class="section-title mb-3">댓글</h2>
+                    <div id="commentsList">
+                        {% if comments %}
+                            {% for c in comments %}
+                                <div class="comment-item">
+                                    <div class="comment-meta">
+                                        <span class="comment-author">{{ c.author }}</span>
+                                        <span class="mx-1">|</span>
+                                        <span class="comment-date">{{ c.created_at }}</span>
+                                    </div>
+                                    <div class="comment-content">{{ c.content }}</div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p id="noCommentsMessage" class="no-comments">첫 번째 댓글을 남겨보세요.</p>
+                        {% endif %}
+                    </div>
+                </section>
+
+                <!-- 댓글 쓰기 -->
+                <section class="section-card mt-3">
+                    <h2 class="section-title mb-3">댓글 쓰기</h2>
+                    <form id="commentForm">
+                        <div class="mb-3">
+                            <label class="comment-form-label">작성자</label>
+                            <input type="text"
+                                   class="form-control comment-input"
+                                   value="{{ current_user.nickname }}"
+                                   disabled>
+                        </div>
+                        <div class="mb-3">
+                            <label for="commentContent" class="comment-form-label">내용</label>
+                            <textarea id="commentContent"
+                                      class="form-control comment-textarea"
+                                      rows="4"
+                                      placeholder="댓글 내용을 입력하세요"></textarea>
+                        </div>
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-primary btn-comment-submit">
+                                댓글 등록
+                            </button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="text-center text-secondary mt-5 mb-4">
+    <p class="mt-3 mb-0 opacity-75" style="font-size: 0.8rem;">© 2025 세상에 나쁜 코드는 없다. All rights reserved.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('commentForm');
+    const textarea = document.getElementById('commentContent');
+    const commentsList = document.getElementById('commentsList');
+    const noCommentsMessage = document.getElementById('noCommentsMessage');
+
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        const content = textarea.value.trim();
+        if (!content) {
+            alert('댓글 내용을 입력해주세요.');
+            return;
+        }
+
+        fetch('/api/add_comment', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                post_id: {{ post.id }},
+                board_type: 'secondary',
+                content: content
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (!data.success) {
+                alert(data.message || '댓글 등록 중 오류가 발생했습니다.');
+                return;
+            }
+
+            textarea.value = '';
+
+            if (noCommentsMessage) {
+                noCommentsMessage.remove();
+            }
+
+            const c = data.comment;
+            const wrapper = document.createElement('div');
+            wrapper.className = 'comment-item';
+
+            const safeContent = c.content
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .replace(/\\n/g, '<br>');
+
+            wrapper.innerHTML = `
+                <div class="comment-meta">
+                    <span class="comment-author">${c.author}</span>
+                    <span class="mx-1">|</span>
+                    <span class="comment-date">${c.created_at}</span>
+                </div>
+                <div class="comment-content">${safeContent}</div>
+            `;
+
+            commentsList.appendChild(wrapper);
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('댓글 등록 중 오류가 발생했습니다.');
+        });
+    });
+});
+</script>
+</body>
+</html>

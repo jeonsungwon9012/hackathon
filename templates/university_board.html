@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>대학생 게시판 - 0zip</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <style>
+        :root {
+            --custom-warm-brown: #735943;
+            --custom-warm-brown-hover: #664f3b;
+            --custom-page-bg: #F7F3E8; 
+            --custom-caramel: #9D7B54;
+            --custom-sand: #EAD9C8;
+            --custom-light-brown: #B4936D;
+            --custom-pure-white: #FFFFFF;
+            --custom-text-main: #343a40;
+            --bs-primary: var(--custom-warm-brown);
+        }
+        
+        body {
+            font-family: 'Inter', 'Pretendard', sans-serif;
+            background-color: var(--custom-page-bg); 
+        }
+        
+        .text-primary-action { color: var(--bs-primary); }
+        
+        .btn-primary {
+            background-color: var(--bs-primary);
+            border-color: var(--bs-primary);
+            font-weight: 600;
+        }
+        .btn-primary:hover {
+            background-color: var(--custom-warm-brown-hover);
+            border-color: var(--custom-warm-brown-hover);
+        }
+        
+        .search-section {
+            background: linear-gradient(135deg, var(--custom-pure-white) 0%, var(--custom-sand) 100%);
+            border: 2px solid var(--custom-light-brown);
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        
+        .search-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--custom-warm-brown);
+        }
+        
+        .search-input {
+            border: 2px solid var(--custom-light-brown);
+            background-color: var(--custom-pure-white);
+            font-weight: 500;
+            border-radius: 0.5rem;
+        }
+        
+        .search-input:focus {
+            border-color: var(--custom-warm-brown);
+            box-shadow: 0 0 0 0.2rem rgba(115, 89, 67, 0.25);
+        }
+        
+        .popular-section {
+            background-color: var(--custom-caramel);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .popular-item {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .popular-item:hover {
+            background-color: rgba(255, 255, 255, 0.25);
+            transform: translateX(5px);
+        }
+        
+        .posts-section {
+            background-color: var(--custom-pure-white);
+            border: 2px solid var(--custom-light-brown);
+            border-radius: 1rem;
+            padding: 2rem;
+            min-height: 400px;
+        }
+        
+        .post-item-link {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .post-item {
+            background: linear-gradient(to right, var(--custom-pure-white) 0%, var(--custom-sand) 100%);
+            border: 1px solid var(--custom-light-brown);
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .post-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+            border-color: var(--custom-warm-brown);
+        }
+        
+        .post-title {
+            font-weight: 600;
+            color: var(--custom-warm-brown);
+            font-size: 1.1rem;
+        }
+        
+        .post-meta {
+            font-size: 0.85rem;
+            color: var(--custom-caramel);
+        }
+
+        .category-badge {
+            display: inline-block;
+            padding: 0.15rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--custom-pure-white);
+            background: linear-gradient(135deg, var(--custom-caramel) 0%, var(--custom-warm-brown) 100%);
+            margin-right: 0.5rem;
+        }
+        
+        .write-btn {
+            position: fixed;
+            bottom: 3rem;
+            right: 3rem;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--custom-caramel) 0%, var(--custom-warm-brown) 100%);
+            color: white;
+            border: none;
+            font-size: 1.8rem;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .write-btn:hover {
+            transform: scale(1.1) rotate(90deg);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+        }
+        
+        .modal-content {
+            border-radius: 1rem;
+            border: 2px solid var(--custom-light-brown);
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, var(--custom-caramel) 0%, var(--custom-warm-brown) 100%);
+            color: white;
+            border-radius: 0.9rem 0.9rem 0 0;
+        }
+        
+        .form-control, .form-select {
+            border: 2px solid var(--custom-light-brown);
+            border-radius: 0.5rem;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--custom-warm-brown);
+            box-shadow: 0 0 0 0.2rem rgba(115, 89, 67, 0.25);
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100 p-4 p-md-5">
+
+    <header class="text-center mb-4">
+        <a href="{{ url_for('home') }}" class="h2 fw-bold text-primary-action mb-0 text-decoration-none text-nowrap">
+            0zip
+        </a>
+    </header>
+
+    <main class="container-fluid flex-grow-1">
+        <div class="row justify-content-center">
+            <div class="col-12 col-xl-10">
+                
+                <h1 class="text-primary-action mb-4 fw-bold">
+                    <i class="bi bi-mortarboard-fill me-2"></i>대학생 게시판
+                </h1>
+                
+                <div class="search-section mb-4">
+                    <div class="row align-items-center">
+                        <div class="col-12 col-lg-5 mb-3 mb-lg-0">
+                            <div class="d-flex align-items-center gap-3 flex-wrap">
+                                <label class="d-flex align-items-center gap-2 cursor-pointer">
+                                    <input type="radio" name="searchType" value="all" class="search-checkbox" checked>
+                                    <span class="fw-semibold">제목 + 내용</span>
+                                </label>
+                                <label class="d-flex align-items-center gap-2 cursor-pointer">
+                                    <input type="radio" name="searchType" value="title" class="search-checkbox">
+                                    <span class="fw-semibold">제목</span>
+                                </label>
+                                <label class="d-flex align-items-center gap-2 cursor-pointer">
+                                    <input type="radio" name="searchType" value="content" class="search-checkbox">
+                                    <span class="fw-semibold">내용</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-7">
+                            <div class="input-group">
+                                <input type="text" class="form-control search-input" placeholder="검색어를 입력하세요..." id="searchInput">
+                                <button class="btn btn-primary px-4" type="button" onclick="searchPosts()">
+                                    <i class="bi bi-search me-2"></i>검색
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row g-4">
+                    <div class="col-12 col-lg-8">
+                        <div class="posts-section">
+                            <h4 class="text-primary-action mb-4 fw-bold">
+                                <i class="bi bi-list-ul me-2"></i>전체 게시글
+                            </h4>
+                            
+                            <div id="postsContainer">
+                                {% if posts %}
+                                    {% for post in posts %}
+                                    <a href="{{ url_for('university_post', post_id=post[0]) }}" class="post-item-link">
+                                        <div class="post-item">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <div>
+                                                    {% if post[5] %}
+                                                    <span class="category-badge">{{ post[5] }}</span>
+                                                    {% endif %}
+                                                </div>
+                                                <span class="post-meta">
+                                                    <i class="bi bi-eye me-1"></i>{{ post[3] }}
+                                                </span>
+                                            </div>
+                                            <div class="post-title mb-1">{{ post[1] }}</div>
+                                            <div class="post-meta d-flex justify-content-between">
+                                                <span><i class="bi bi-person-circle me-1"></i>{{ post[2] }}</span>
+                                                <span>
+                                                    <i class="bi bi-calendar3 me-1"></i>{{ post[4] }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                    {% endfor %}
+                                {% else %}
+                                    <p class="text-center text-muted py-5">등록된 게시글이 없습니다.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-12 col-lg-4">
+                        <div class="popular-section">
+                            <h5 class="fw-bold mb-3">
+                                <i class="bi bi-fire me-2"></i>인기글 TOP 5 (조회수 기준)
+                            </h5>
+                            
+                            {% if popular_posts %}
+                                {% for post in popular_posts %}
+                                <a href="{{ url_for('university_post', post_id=post[0]) }}" class="text-decoration-none text-white">
+                                    <div class="popular-item {% if not loop.last %}mb-2{% endif %}">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="fw-semibold">{{ loop.index }}. {{ post[1][:20] }}{% if post[1]|length > 20 %}...{% endif %}</span>
+                                            <small><i class="bi bi-eye me-1"></i>{{ post[2] }}</small>
+                                        </div>
+                                    </div>
+                                </a>
+                                {% endfor %}
+                            {% else %}
+                                <p class="text-center">인기글이 없습니다.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </main>
+
+    <button class="write-btn" data-bs-toggle="modal" data-bs-target="#writeModal">
+        <i class="bi bi-plus-lg"></i>
+    </button>
+
+    <div class="modal fade" id="writeModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-pencil-square me-2"></i>새 글 작성
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="writeForm">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">제목</label>
+                            <input type="text" class="form-control" id="postTitle" placeholder="제목을 입력하세요" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">내용</label>
+                            <textarea class="form-control" id="postContent" rows="10" placeholder="내용을 입력하세요" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">카테고리 (말머리)</label>
+                            <select class="form-select" id="postCategory">
+                                <option value="">카테고리를 선택하세요</option>
+                                <option value="전공 질문">전공 질문</option>
+                                <option value="수업 / 과제">수업 / 과제</option>
+                                <option value="진로 / 취업">진로 / 취업</option>
+                                <option value="자유 주제">자유 주제</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                    <button type="button" class="btn btn-primary" onclick="submitPost()">
+                        <i class="bi bi-send me-2"></i>작성 완료
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center text-secondary mt-5 mb-4">
+        <p class="mt-3 mb-0 opacity-75" style="font-size: 0.8rem;">© 2025 세상에 나쁜 코드는 없다. All rights reserved.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        function searchPosts() {
+            const searchTerm = document.getElementById('searchInput').value;
+            const searchType = document.querySelector('input[name="searchType"]:checked').value;
+            
+            if (!searchTerm.trim()) {
+                alert('검색어를 입력해주세요.');
+                return;
+            }
+            
+            fetch('/api/search_posts', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    search_term: searchTerm,
+                    search_type: searchType,
+                    board_type: 'university'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    displaySearchResults(data.posts);
+                } else {
+                    alert('검색 중 오류가 발생했습니다.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('검색 중 오류가 발생했습니다.');
+            });
+        }
+        
+        function displaySearchResults(posts) {
+            const container = document.getElementById('postsContainer');
+            
+            if (posts.length === 0) {
+                container.innerHTML = '<p class="text-center text-muted py-5">검색 결과가 없습니다.</p>';
+                return;
+            }
+            
+            container.innerHTML = posts.map(post => `
+                <a href="/university_post/${post.id}" class="post-item-link">
+                    <div class="post-item">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <div>
+                                ${post.category ? `<span class="category-badge">${post.category}</span>` : ''}
+                            </div>
+                            <span class="post-meta">
+                                <i class="bi bi-eye me-1"></i>${post.views}
+                            </span>
+                        </div>
+                        <div class="post-title mb-1">${post.title}</div>
+                        <div class="post-meta d-flex justify-content-between">
+                            <span><i class="bi bi-person-circle me-1"></i>${post.author}</span>
+                            <span>
+                                <i class="bi bi-calendar3 me-1"></i>${post.date}
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            `).join('');
+        }
+        
+        function submitPost() {
+            const title = document.getElementById('postTitle').value;
+            const content = document.getElementById('postContent').value;
+            const category = document.getElementById('postCategory').value;
+            
+            if (!title.trim() || !content.trim()) {
+                alert('제목과 내용을 입력해주세요.');
+                return;
+            }
+            
+            fetch('/api/write_post', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    title: title,
+                    content: content,
+                    category: category,
+                    board_type: 'university'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    bootstrap.Modal.getInstance(document.getElementById('writeModal')).hide();
+                    location.reload();
+                } else {
+                    alert(data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('글 작성 중 오류가 발생했습니다.');
+            });
+        }
+    </script>
+</body>
+</html>

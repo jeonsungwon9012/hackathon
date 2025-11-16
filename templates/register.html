@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>회원가입 - 커뮤니티</title>
+    
+    <!-- Bootstrap CSS CDN 로드 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <!-- 사용자 정의 스타일 (베이지/브라운 테마) -->
+    <style>
+        :root {
+            --custom-warm-brown: #735943;
+            --custom-warm-brown-hover: #664f3b;
+            --custom-page-bg: #F7F3E8; 
+            --custom-text-main: #343a40;
+            --bs-primary: var(--custom-warm-brown);
+            --bs-primary-rgb: 115, 89, 67;
+        }
+        body {
+            font-family: 'Inter', 'Pretendard', sans-serif;
+            background-color: var(--custom-page-bg); 
+        }
+        .text-primary-action { color: var(--bs-primary); }
+        .btn-primary {
+            background-color: var(--bs-primary);
+            border-color: var(--bs-primary);
+            font-weight: 600;
+        }
+        .btn-primary:hover {
+            background-color: var(--custom-warm-brown-hover);
+            border-color: var(--custom-warm-brown-hover);
+        }
+        .agreement-link {
+            font-size: 0.9rem;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+        .btn-toggle-password {
+            border-color: #ced4da; /* 테두리 색상 일치 */
+        }
+        .btn-toggle-password:hover {
+            background-color: #f8f9fa;
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100 justify-content-center align-items-center p-4 p-md-5">
+
+    <!-- 1. 심플 로고 (홈으로 가기) -->
+    <header class="text-center mb-4">
+        <a href="{{ url_for('home') }}" class="h2 fw-bold text-primary-action mb-0 text-decoration-none">
+            0zip
+        </a>
+    </header>
+
+    <!-- 2. 메인 콘텐츠 (회원가입 카드) -->
+    <main class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-10 col-lg-8" style="max-width: 700px;">
+                
+                <div class="card shadow-lg border-0 rounded-4 bg-white">
+                    <div class="card-body p-4 p-md-5">
+                        <h1 class="card-title text-center text-primary-action mb-4">회원가입</h1>
+                        
+                        {% with messages = get_flashed_messages(with_categories=true) %}
+                          {% if messages %}
+                            {% for category, message in messages %}
+                              <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                              </div>
+                            {% endfor %}
+                          {% endif %}
+                        {% endwith %}
+
+                        <form method="POST" action="{{ url_for('register') }}" id="registerForm">
+                            
+                            <!-- 1. 약관 및 나이 동의 -->
+                            <div class="form-group border rounded-3 p-3 p-md-4 mb-4 bg-light">
+                                <h5 class="mb-3 fw-bold text-primary-action">필수 동의 사항</h5>
+                                <div class="form-check d-flex justify-content-between align-items-center mb-2">
+                                    <div>
+                                        <input type="checkbox" class="form-check-input" id="agreed_terms" name="agreed_terms" required>
+                                        <label class="form-check-label fw-semibold" for="agreed_terms">서비스 이용 약관 동의 (필수)</label>
+                                    </div>
+                                    <a class="text-secondary agreement-link">약관보기</a>
+                                </div>
+                                <div class="form-check d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <input type="checkbox" class="form-check-input" id="agreed_age" name="agreed_age" required>
+                                        <label class="form-check-label fw-semibold" for="agreed_age">만 14세 이상입니다. (필수)</label>
+                                    </div>
+                                    <a class="text-secondary agreement-link">약관보기</a>
+                                </div>
+                            </div>
+                            
+                            <!-- 2. 이메일 본인 인증 -->
+                            <div class="form-group mb-3">
+                                <label for="emailInput" class="form-label fw-bold">이메일 본인 인증 (필수)</label>
+                                <div class="input-group">
+                                    <input type="email" class="form-control form-control-lg rounded-start-3" id="emailInput" placeholder="인증 받을 이메일 주소" required name="email">
+                                    <button class="btn btn-outline-secondary rounded-end-3" type="button" id="sendCodeBtn" onclick="sendVerificationCode()">인증 코드 발송</button>
+                                </div>
+                                <small id="emailStatus" class="form-text mt-1 d-block"></small>
+                            </div>
+                            
+                            <!-- 3. 인증 코드 입력 -->
+                            <div class="form-group mb-4" id="codeGroup" style="display: none;">
+                                <label for="codeInput" class="form-label fw-bold">인증 코드 입력</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control form-control-lg rounded-start-3" id="codeInput" placeholder="6자리 인증 코드" maxlength="6">
+                                    <button class="btn btn-success rounded-end-3" type="button" id="verifyCodeBtn" onclick="verifyCode()">코드 확인</button>
+                                </div>
+                            </div>
+                            
+                            <!-- 4. 아이디 입력 -->
+                            <div class="form-group mb-3">
+                                <label for="username" class="form-label fw-bold">사용자 아이디 (8~10자리)</label>
+                                <input type="text" class="form-control form-control-lg rounded-3" id="username" name="username" required 
+                                       onkeyup="checkUsernameAvailability()"> 
+                                <small id="usernameFeedback" class="form-text mt-1 d-block"></small>
+                            </div>
+                            
+                            <!-- 5. 비밀번호 입력 -->
+                            <div class="form-group mb-4">
+                                <label for="password" class="form-label fw-bold">비밀번호 (영문, 숫자, 특수문자 포함 10자리 이상)</label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control form-control-lg rounded-start-3" id="password" name="password" required>
+                                    
+                                    <!-- [수정] 기본 아이콘을 '감은 눈'으로 변경 -->
+                                    <button class="btn btn-outline-secondary rounded-end-3 btn-toggle-password" type="button" id="togglePassword">
+                                        <i class="bi bi-eye-slash-fill" id="togglePasswordIcon"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill" id="registerButton" disabled>회원가입</button>
+                        
+                            <hr class="my-4">
+                        
+                            <div class="text-center">
+                                <span class="text-secondary">이미 계정이 있으신가요?</span>
+                                <a href="{{ url_for('login') }}" class="text-decoration-none text-primary-action fw-bold ms-2">로그인</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 3. 심플 푸터 (카피라이트) -->
+    <footer class="text-center text-secondary mt-5 mb-4">
+        <p class="mt-3 mb-0 opacity-75" style="font-size: 0.8rem;">© 2025 세상에 나쁜 코드는 없다. All rights reserved.</p>
+    </footer>
+
+    <!-- Bootstrap JS Bundle (Popper.js 포함) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- AJAX 스크립트 (기능 유지) -->
+    <script>
+        const usernameInput = document.getElementById('username');
+        const feedbackElement = document.getElementById('usernameFeedback');
+        const registerButton = document.getElementById('registerButton');
+        const emailInput = document.getElementById('emailInput');
+        const emailStatus = document.getElementById('emailStatus');
+        const sendCodeBtn = document.getElementById('sendCodeBtn');
+        const codeGroup = document.getElementById('codeGroup');
+        const codeInput = document.getElementById('codeInput');
+        const verifyCodeBtn = document.getElementById('verifyCodeBtn');
+        
+        let isUsernameAvailable = false;
+        let isEmailVerified = false;
+        let timer = null;
+        
+        function checkUsernameAvailability() {
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                const username = usernameInput.value;
+                feedbackElement.textContent = '확인 중...';
+                feedbackElement.className = 'form-text text-muted';
+                
+                if (username.length === 0) {
+                    feedbackElement.textContent = '';
+                    isUsernameAvailable = false;
+                    updateButtonState();
+                    return;
+                }
+
+                fetch('{{ url_for("check_username") }}', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: username })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    feedbackElement.textContent = data.message;
+                    isUsernameAvailable = data.available;
+                    feedbackElement.className = data.available ? 'form-text text-success fw-bold' : 'form-text text-danger fw-bold';
+                    updateButtonState();
+                })
+                .catch(error => {
+                    isUsernameAvailable = false;
+                    updateButtonState();
+                });
+            }, 300);
+        }
+
+        function sendVerificationCode() {
+            const email = emailInput.value;
+            if (!email) {
+                emailStatus.textContent = '이메일을 입력해 주세요.';
+                emailStatus.className = 'form-text text-danger';
+                return;
+            }
+            emailStatus.textContent = '발송 중...';
+            emailStatus.className = 'form-text text-muted';
+
+            fetch('{{ url_for("send_verification_code") }}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: email })
+            })
+            .then(response => response.json())
+            .then(data => {
+                emailStatus.textContent = data.message;
+                emailStatus.className = data.success ? 'form-text text-info' : 'form-text text-danger';
+                
+                if (data.success) {
+                    codeGroup.style.display = 'block'; 
+                    sendCodeBtn.disabled = true; 
+                    emailInput.readOnly = true; 
+                }
+            });
+        }
+        
+        function verifyCode() {
+            const email = emailInput.value;
+            const code = codeInput.value;
+            
+            if (!code || code.length !== 6) {
+                emailStatus.textContent = '6자리 코드를 입력해 주세요.';
+                emailStatus.className = 'form-text text-danger';
+                return;
+            }
+            
+            fetch('{{ url_for("verify_code") }}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: email, code: code })
+            })
+            .then(response => response.json())
+            .then(data => {
+                emailStatus.textContent = data.message;
+                if (data.success) {
+                    emailStatus.className = 'form-text text-success fw-bold';
+                    isEmailVerified = true;
+                    codeInput.disabled = true;
+                    verifyCodeBtn.disabled = true;
+                    verifyCodeBtn.textContent = '인증 완료';
+                } else {
+                    emailStatus.className = 'form-text text-danger';
+                    isEmailVerified = false;
+                }
+                updateButtonState();
+            });
+        }
+
+        function updateButtonState() {
+            const allChecked = document.getElementById('agreed_terms').checked && 
+                               document.getElementById('agreed_age').checked;
+            registerButton.disabled = !(isUsernameAvailable && isEmailVerified && allChecked);
+        }
+
+        document.getElementById('agreed_terms').addEventListener('change', updateButtonState);
+        document.getElementById('agreed_age').addEventListener('change', updateButtonState);
+
+        updateButtonState();
+    </script>
+    
+    <!-- [수정] 비밀번호 보기 토글 스크립트 (로직 반대로) -->
+    <script>
+        const togglePassword = document.getElementById('togglePassword');
+        const password = document.getElementById('password');
+        const toggleIcon = document.getElementById('togglePasswordIcon');
+
+        if (togglePassword) {
+            togglePassword.addEventListener('click', function (e) {
+                const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+                password.setAttribute('type', type);
+                
+                // [수정] toggle the icon
+                if (type === 'password') {
+                    // 비밀번호가 안 보일 때 -> 감은 눈
+                    toggleIcon.classList.remove('bi-eye-fill');
+                    toggleIcon.classList.add('bi-eye-slash-fill');
+                } else {
+                    // 비밀번호가 보일 때 -> 뜬 눈
+                    toggleIcon.classList.remove('bi-eye-slash-fill');
+                    toggleIcon.classList.add('bi-eye-fill');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
